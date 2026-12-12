@@ -1,0 +1,21 @@
+# Human Design prototype (v0.1)
+
+Private account view at `/assets/human-design.html`. Uses the existing Workspace and account CSS. No server API, service, database schema or credentials added. Account authentication is verified by Workspace.open; initialize storage on the account page first. A single atomic `setMany` call saves `soul.profile` and `soul.human_design` with optimistic profile concurrency protection. Saved charts are recalculated and compared with stored activations on reopening. The existing AI context interface exposes the same type/profile/authority summary, with its existing local permission controls. No birth information is sent to an ephemeris or geocoding provider. The existing Workspace unlock and identity requests are the only application requests that depend on account state. No new cookies.
+
+## Astronomy and rules
+
+Astronomy Engine 2.1.19 (MIT, Don Cross, https://github.com/cosinekitty/astronomy) is downloaded only during deployment, checked against the pinned npm SHA-512 integrity and served locally. The MIT license is included in the minified browser asset. See vendor/dependencies.json. The server needs only outbound HTTPS during deployment. No new Python or Node packages are installed. The package is not bundled because it could not be retrieved in the build environment; the actual vendor calculation must pass the browser's synthetic J2000 sanity check and reference-chart acceptance. The optional Node regression test also compares all planetary positions at both instants if the vendor exists. Synthetic reference longitudes were calculated independently using Swiss Ephemeris/Moshier in the development environment; no Swiss Ephemeris library or data files are included or required in the application.
+
+Apparent tropical geocentric longitude, Earth opposite Sun, true lunar node estimated from osculating lunar position/velocity, opposite south node. The design instant is solved for the Sun 88 degrees earlier. The 64 gates start at 302 degrees with gate 41; 6 equal lines per gate. Channel/center definitions use the 36 standard pairs (reference: https://oco.bg/en/human-design/reference). Date range 1900–current UTC date. Browser Intl IANA timezone rules resolve the local time; DST gaps are rejected and repeated hours require explicit selection. Historical time zone data depends on browser; verify especially pre-1970 and near boundaries. Place and coordinate selection are manual in this prototype; exact coordinates do not independently affect a geocentric chart. Birth-time certainty is required; approximate times and near-line-boundary results are flagged. No invented advanced variables or named crosses: those require further validation. Human Design is interpretive, not a scientific personality assessment.
+
+## Report
+
+One-page landscape PDF generated locally from the same bodygraph and chart data via Canvas and a small PDF image writer. No server-side certificate generator or new PDF dependency. This prototype uses a high-resolution raster PDF rather than selectable vector text. Browser image decoding and download need live testing; printing/exporting sensitive data creates a separate file outside Workspace protection.
+
+## Acceptance
+
+1. Existing account -> Soul Work -> profile -> save encrypted or standard Workspace -> Human Design. Verify birth details are prefilled and calculate. Test actual reference data privately; don't put personal reference charts in Git.
+2. Check all 26 gate/line activations and core properties against independent reference charts. True node and all near-boundary activations need particular attention.
+3. Save, return to account; confirm summary. Reopen, refresh, restart browser, sign out/in; compare chart. Change birth time and confirm stale summary disappears. Test DST fold/gap with synthetic data.
+4. Download PDF and inspect layout. Export Workspace, restore on another browser profile using same account key; check chart. Confirm Network tab has no birth data or external requests.
+5. Run existing CI when syncing to GitHub. No production migrations or restart for this static release. The live installer keeps originals only in process memory and rolls back written files on verification failure. No temporary server backup or branch is created. Prior v0.3 DB backup should only be deleted after confirming Workspace browser recovery.

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {normalizeProfile,birthSignature,chartSummary} from '../app/static/js/workspace/profile.js';
+import {createAIContext} from '../app/static/js/workspace/ai-context.js';
+import {Workspace} from '../app/static/js/workspace/index.js';
+import {fixture,MemoryStore} from './workspace_sdk_cases.mjs';
+const a=await fixture(),w=new Workspace({store:new MemoryStore(),api:{account:async()=>({account_id:a.account})},events:false});
+const p=normalizeProfile({name:' Test ',birth:{date:'2000-01-01',time:'12:00',certainty:'exact',latitude:'41.25',longitude:'-88.50',timezone:'America/Chicago'},values:'Care',interests:'Science'});
+assert.equal(p.name,'Test');assert.equal(p.birth.longitude,-88.5);assert.equal(normalizeProfile({}).birth.latitude,null);
+for(const birth of [{date:'2001-02-29'},{time:'24:00'},{latitude:1},{latitude:91,longitude:0},{timezone:'Wrong/Zone'},{certainty:'exact'}])assert.throws(()=>normalizeProfile({birth}));
+const chart={birth_signature:birthSignature(p),type:'Projector',profile:[1,3],authority:'Mental'};
+assert.equal(chartSummary(chart,p),'Projector · 1/3 · Mental');assert.equal(chartSummary(chart,{...p,birth:{...p.birth,time:'12:01'}}),null);
+await w.open();await w.create({mode:'standard'});await w.set('soul.profile',p);await w.set('soul.human_design',chart);
+const ai=createAIContext(w);assert.equal((await ai.permissions()).local,false);await assert.rejects(ai.getContext({include:['name']}));await ai.setLocal(true);
+assert.deepEqual((await ai.getContext({include:['name','human_design']})).data,{name:'Test',human_design:'Projector · 1/3 · Mental'});
+await assert.rejects(ai.getContext({include:['birth']}));await assert.rejects(ai.prepareContribution({include:['name']}));
+const preview=await ai.prepareContribution({include:['interests','human_design']});assert.equal(preview.requires_confirmation,true);assert.deepEqual(preview.data,{interests:'Science',human_design:'Projector · 1/3 · Mental'});
+await ai.setLocal(false);await assert.rejects(ai.getContext({include:['name']}));w.lock();await assert.rejects(ai.prepareContribution({include:['interests']}));w.close();console.log('Workspace profile and AI context: PASS');

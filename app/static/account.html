@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf9f5">
 
   <link rel="stylesheet" href="/assets/css/style.css?v=frontend2">
-  <link rel="stylesheet" href="/assets/css/account.css?v=frontend2">
+  <link rel="stylesheet" href="/assets/css/account.css?v=hd-v04">
 
   <script type="module" src="/assets/js/account-page.js?v=1-frontend2"></script>
 
@@ -143,6 +143,36 @@
         <section class="gnosis-workspace-module" aria-labelledby="gnosis-workspace-soul-title">
       <div class="gnosis-workspace-module-head"><button type="button" class="gnosis-workspace-opener" aria-expanded="false" aria-controls="gnosis-workspace-panel-soul" aria-label="Open Soul Work"><svg class="gnosis-alchemy-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M16 4 L4.5 28 H27.5 Z"/></svg></button><h4 id="gnosis-workspace-soul-title">Soul Work</h4></div>
       <div class="gnosis-workspace-panel" id="gnosis-workspace-panel-soul" hidden><div class="gnosis-workspace-panel-bar"><span>Soul Work</span><button type="button" class="gnosis-workspace-panel-close" aria-label="Close Soul Work">Close ×</button></div>          <p class="gnosis-workspace-deck">Do you know what your soul work is? Do you want to contribute your efforts to our shared direction? If so, contact us and we'll try to find you an assignment. Payments in publicly traded blockchain tokens only.</p>
+          <section class="gnosis-private-workspace" id="gnosis-private-workspace" aria-labelledby="gnosis-private-title">
+            <h5 id="gnosis-private-title">Your private Workspace</h5>
+            <p class="gnosis-workspace-note">Personal growth, reflection and self-discovery. Your Workspace stays on this device.</p>
+            <p id="gnosis-private-status" role="status" aria-live="polite">Open Soul Work to access your Workspace.</p>
+            <div class="gnosis-private-row"><div><strong>Personal profile</strong><p id="gnosis-private-profile-summary">Birth details, values and intentions</p></div><button type="button" id="gnosis-private-edit" class="account-secondary-button">Edit profile</button></div>
+            <div class="gnosis-private-row"><div><strong>Human Design</strong><p id="gnosis-private-chart-summary">Calculate your chart</p></div><button type="button" id="gnosis-private-chart" class="account-secondary-button" disabled>Human Design</button></div>
+            <div class="gnosis-private-row"><div><strong>Reading history</strong><p>Existing account-backed I Ching and Rune readings</p></div><a class="gnosis-workspace-source" href="#gnosis-hub-activity-title">View readings</a></div>
+            <div class="gnosis-private-row"><div><strong>Private AI</strong><p id="gnosis-private-ai-summary">Context access off by default · model integration pending</p></div><button type="button" id="gnosis-private-settings" class="account-secondary-button">Workspace settings</button></div>
+            <div class="gnosis-private-actions"><button type="button" id="gnosis-private-export" class="account-quiet-button" disabled>Export Workspace</button><button type="button" id="gnosis-private-import" class="account-quiet-button">Import Workspace</button></div>
+            <dialog id="gnosis-private-dialog" aria-labelledby="gnosis-private-dialog-title" class="gnosis-private-dialog">
+              <form id="gnosis-private-form" method="dialog" autocomplete="off">
+                <div class="gnosis-private-dialog-head"><h3 id="gnosis-private-dialog-title">Workspace</h3><button type="button" id="gnosis-private-close" class="account-quiet-button">Close ×</button></div>
+                <div id="gnosis-private-profile-fields" hidden>
+                  <label>Preferred name<input type="text" name="name" maxlength="120"></label>
+                  <div class="gnosis-private-field-grid"><label>Birth date<input type="date" name="date"></label><label>Local birth time<input type="time" name="time"></label></div>
+                  <label>Birth time certainty<select name="certainty"><option value="unknown">Unknown</option><option value="approximate">Approximate</option><option value="exact">Exact</option></select></label>
+                  <label>Birthplace<input type="text" name="place" maxlength="300" placeholder="Hospital, town or address"></label>
+                  <div class="gnosis-private-field-grid"><label>Latitude<input type="text" name="latitude" maxlength="80" placeholder="44.0000 or 44° 0′ 0″ N"></label><label>Longitude<input type="text" name="longitude" maxlength="80" placeholder="-91.0000 or 91° 0′ 0″ W"></label></div>
+                  <label>Birth timezone<input type="text" name="timezone" maxlength="100" placeholder="America/Chicago"></label>
+                  <p class="gnosis-workspace-note">All fields optional. Human Design uses your birth timezone to resolve historical local time. Coordinates are optional and remain on this device.</p>
+                  <label>Values<textarea name="values" rows="2" maxlength="4000"></textarea></label><label>Intentions<textarea name="intentions" rows="2" maxlength="4000"></textarea></label><label>Interests<textarea name="interests" rows="2" maxlength="4000"></textarea></label><label>About me<textarea name="about" rows="3" maxlength="4000"></textarea></label>
+                </div>
+                <div id="gnosis-private-settings-fields" hidden><p id="gnosis-private-storage-note"></p><label class="confirm"><input type="checkbox" name="allowAI">Allow the future private browser AI to request selected profile context. This does not authorize collective or external AI access.</label><p class="gnosis-workspace-note">Export your Workspace regularly. Clearing browser data can permanently remove it.</p></div>
+                <div id="gnosis-private-import-fields" hidden><label>Workspace backup<input type="file" name="backup" accept=".gnosis,application/json"></label><label class="confirm" id="gnosis-private-replace-label"><input type="checkbox" name="replace">Replace existing Workspace (export a backup first)</label><p class="gnosis-workspace-note">Only backups associated with your signed-in Gnosis account can be restored.</p></div>
+                <fieldset id="gnosis-private-setup" hidden><legend>First save · storage</legend><label class="confirm"><input type="radio" name="mode" value="encrypted" checked>Encrypted (recommended)</label><label class="confirm"><input type="radio" name="mode" value="standard">Standard local storage</label><p class="gnosis-workspace-note">Encryption uses your existing account credential for recovery. No additional key or password.</p></fieldset>
+                <div id="gnosis-private-credential" hidden><label>Existing Gnosis account key<textarea name="credential" rows="2" maxlength="4096" autocomplete="off" spellcheck="false" placeholder="Paste key string or keyfile JSON"></textarea></label><label>Or select your account keyfile<input type="file" name="keyfile" accept=".key,application/json"></label><div class="gnosis-private-actions"><button type="button" id="gnosis-private-copy-key" class="account-quiet-button">Copy key</button><button type="button" id="gnosis-private-download-key" class="account-quiet-button">Download keyfile</button></div><p class="gnosis-workspace-note">Keep the key and exported Workspace separately in secure storage. Your key never leaves this browser through Workspace operations.</p></div>
+                <p id="gnosis-private-dialog-status" role="status" aria-live="polite"></p><button type="submit" id="gnosis-private-save" class="account-primary-button">Save</button>
+              </form>
+            </dialog>
+          </section>
           <div class="gnosis-workspace-tabs" role="group" aria-label="Soul Work views">
             <button type="button" class="gnosis-workspace-tab" data-workspace-view="assignments" aria-controls="gnosis-soul-assignments" aria-pressed="true">Assignments</button>
             <button type="button" class="gnosis-workspace-tab" data-workspace-view="bounties" aria-controls="gnosis-soul-bounties" aria-pressed="false">Bounties</button>
@@ -356,6 +386,7 @@
   <script type="module" src="/assets/js/account-layout-v03.js?v=3"></script>
   <script type="module" src="/assets/js/account-workspace-v03.js?v=3"></script>
   <script type="module" src="/assets/js/account-workspace-fold-v033.js?v=33"></script>
+  <script type="module" src="/assets/js/account-workspace-profile.js?v=hd-v03"></script>
 
 
 <footer class="home-footer gnosis-site-footer">

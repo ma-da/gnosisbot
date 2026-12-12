@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import vm from 'node:vm';
+import {activation,utcCandidates,birthUTC,designInstant,derive,calculate,BODIES,CHANNELS,CENTERS} from '../app/static/js/human-design/calculator.js';
+import {graphSVG} from '../app/static/js/human-design/bodygraph.js';
+import {jpegPDF} from '../app/static/js/human-design/pdf.js';
+import {normalizeProfile,chartSummary} from '../app/static/js/workspace/profile.js';
+import {Workspace,recoverBackup} from '../app/static/js/workspace/index.js';
+import {fixture,MemoryStore} from './workspace_sdk_cases.mjs';
+import {b64,random} from '../app/static/js/workspace/crypto.js';
+assert.equal(CHANNELS.length,36);assert.equal(new Set(Object.values(CENTERS).flat()).size,64);
+assert.deepEqual([activation(302,'Sun').gate,activation(302,'Sun').line],[41,1]);assert.equal(activation(301.9999,'Sun').gate,60);
+const b=(date,time)=>({date,time,timezone:'America/Chicago',certainty:'exact'});
+assert.equal(utcCandidates(b('2024-03-10','02:30')).length,0);
+assert.deepEqual(utcCandidates(b('2024-11-03','01:30')).map(t=>new Date(t).toISOString()),['2024-11-03T06:30:00.000Z','2024-11-03T07:30:00.000Z']);
+assert.throws(()=>birthUTC({birth:b('2024-11-03','01:30')}));
+assert.equal(birthUTC({birth:b('2024-11-03','01:30')},'later'),Date.parse('2024-11-03T07:30:00Z'));
+const t=Date.parse('2000-01-01T12:00Z');assert.ok(Math.abs(designInstant(t,x=>280+(x-t)/86400000)-(t-88*86400000))<2);
+// Synthetic J2000 reference; independently calculated apparent tropical longitudes,
+// true lunar node. No customer birth details in the fixture.
+const d=[192.3689196753,12.3689196753,131.2772486691,311.2772486691,151.7401516085,211.2524220006,148.8253104975,262.1739294047,32.236440331,46.0178515574,312.9846568287,301.6054315801,248.360810356];
+const p=[280.3689196753,100.3689196753,123.9528954131,303.9528954131,223.3237754384,271.8892750075,241.5657983262,327.9633133185,25.2530303094,40.395638956,314.8092231658,303.1929812236,251.4547088467];
+const design=d.map((x,i)=>activation(x,BODIES[i])),personality=p.map((x,i)=>activation(x,BODIES[i]));
+const result={design,personality,...derive(design,personality)};assert.equal(result.cross_gates.length,4);assert.equal(result.profile.length,2);assert.ok(graphSVG(result).includes('36 channels'));
+const only=gates=>gates.map(gate=>({gate,line:1}));assert.equal(derive(only([11,56]),only([11,56])).type,'Projector');assert.equal(derive(only([11,56]),only([11,56])).authority,'Mental / Environmental');assert.equal(derive(only([34,20]),only([34,20])).type,'Manifesting Generator');assert.equal(derive(only([21,45]),only([21,45])).type,'Manifestor');assert.equal(derive(only([1,2]),only([1,2])).type,'Reflector');
+const profile=normalizeProfile({name:'Synthetic Test',birth:{date:'2000-01-01',time:'12:00',timezone:'UTC',certainty:'exact'}});
+const vendor=new URL('../app/static/vendor/astronomy-engine-2.1.19/astronomy.browser.min.js',import.meta.url);
+let chart={...result,schema:'gnosis.human-design.v1',birth_signature:JSON.stringify(['2000-01-01','12:00','exact',null,null,'UTC'])};
+if(existsSync(vendor)){const context=vm.createContext({Date,console});vm.runInContext(readFileSync(vendor,'utf8'),context);chart=calculate(profile,{astronomy:context.Astronomy});for(const [actual,expected] of [[chart.design,design],[chart.personality,personality]])for(let i=0;i<13;i++){const delta=Math.abs(((actual[i].longitude-expected[i].longitude+540)%360)-180);assert.ok(delta<((i===2||i===3) ? .12 : .05),`${actual[i].body} longitude delta ${delta}`);if(expected[i].boundary_deg>.12)assert.deepEqual([actual[i].gate,actual[i].line],[expected[i].gate,expected[i].line]);}console.log('Vendored ephemeris: synthetic reference positions PASS');}else console.log('Vendored ephemeris not available; independent longitude fixture used.');
+const a=await fixture(),store=new MemoryStore(),factor=async()=>({account_id:a.account,key_version:1,unlock_secret:secret}),secret=b64(random(32)),api={account:async()=>({account_id:a.account}),initialize:factor,unlock:factor};const w=new Workspace({store,api,events:false});await w.open();await w.create({credential:a.credential});await w.setMany({'soul.profile':profile,'soul.human_design':chart},{expected:{'soul.profile':null}});assert.equal(chartSummary(await w.get('soul.human_design'),profile),chartSummary(chart,profile));await assert.rejects(w.setMany({'soul.profile':{name:'bad'},'soul.human_design':chart},{expected:{'soul.profile':null}}));assert.deepEqual(await w.get('soul.profile'),profile);await assert.rejects(w.setMany({'soul.profile':{name:'bad'},'soul.human_design':{x:undefined}}));assert.deepEqual(await w.get('soul.profile'),profile);w.lock();await w.open();assert.deepEqual(await w.get('soul.human_design'),chart);const backup=await w.export();assert.deepEqual((await recoverBackup(backup,a.credential,a.account)).records['soul.human_design'].value,chart);w.close();
+assert.equal(new TextDecoder().decode(jpegPDF(new Uint8Array([255,216,255,217]),1,1).slice(0,8)),'%PDF-1.4');
+console.log('Human Design: wheel, topology, UTC transitions, atomic encrypted chart storage and recovery, PDF structure PASS');

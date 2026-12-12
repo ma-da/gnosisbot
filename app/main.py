@@ -31,6 +31,8 @@ if os.environ.get('GNOSIS_ENABLE_ACCOUNTS_API') == '1':
     app.include_router(admin_notices_router)
     from gnosis_platform.account_workspace_feed import router as workspace_feed_router
     app.include_router(workspace_feed_router)
+    from gnosis_platform.workspace_api import router as private_workspace_router
+    app.include_router(private_workspace_router)
     # Staging-only authenticated purchase UI contract; no live payment processing.
     from gnosis_platform.commerce_stage_api import router as commerce_preview_router
     app.include_router(commerce_preview_router)

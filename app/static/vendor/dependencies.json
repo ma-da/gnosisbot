@@ -22,5 +22,11 @@
     "version": "7.9.0",
     "integrity": "sha512-e1U46jVP+w7Iut8Jt8ri1YsPOvFpg46k+K8TpCb0P+zjCkjkPnV7WzfDJzMHy1LnA+wj5pLT1wjO901gLXeEhA==",
     "tarball": "https://registry.npmjs.org/d3/-/d3-7.9.0.tgz"
+  },
+  {
+    "name": "astronomy-engine",
+    "version": "2.1.19",
+    "integrity": "sha512-8yWKNf7UeNbH458h3sAJ6ZgAjE5jTXp/mNNRFoC20j2SHwZIjAQeEsBB2Q3uCFRaTCCJRv33K2XhkhZQMXoX6w==",
+    "tarball": "https://registry.npmjs.org/astronomy-engine/-/astronomy-engine-2.1.19.tgz"
   }
 ]

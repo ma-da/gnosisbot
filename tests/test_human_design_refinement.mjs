@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gatePositions,graphSVG} from '../app/static/js/human-design/bodygraph.js';
+import {CENTERS} from '../app/static/js/human-design/calculator.js';
+import {parseCoordinate,normalizeProfile} from '../app/static/js/workspace/profile.js';
+const positions=Object.values(gatePositions);assert.equal(positions.length,64);
+for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++)assert.ok(Math.hypot(positions[i][0]-positions[j][0],positions[i][1]-positions[j][1])>=14.8,`Gate positions ${i} and ${j} overlap`);
+const svg=graphSVG({design:Object.values(CENTERS).flat().map(gate=>({gate})),personality:[],defined_centers:[]});assert.equal((svg.match(/class="hd-gate-marker"/g)||[]).length,64);assert.ok(!svg.includes('<circle'));
+assert.equal(parseCoordinate('40° 30′ 18″ N',-90,90),40.505);assert.ok(Math.abs(parseCoordinate(`75° 15' 36" W`,-180,180)+75.26)<1e-9);
+for(const val of ['91° 0′ 0″ N','45° 60′ 0″ N','45° 0′ 60″ N','45° 0′ 0″ W','NaN'])assert.throws(()=>parseCoordinate(val,-90,90));
+assert.equal(normalizeProfile({birth:{latitude:'40° 30′ 18″ N',longitude:'75° 15′ 36″ W'}}).birth.latitude,40.505);
+const html=readFileSync(new URL('../app/static/human-design.html',import.meta.url),'utf8');assert.ok(html.indexOf('id="hd-summary-panel"')<html.indexOf('id="hd-result"'));assert.ok(html.includes('form="hd-form"'));assert.ok(html.indexOf('id="hd-input"')<html.indexOf('id="hd-summary-panel"'));assert.equal((html.match(/<details class="hd-activation/g)||[]).length,2);assert.ok(svg.includes('stroke-width="7.5"'));assert.ok([...svg.matchAll(/class="hd-gate-marker" points="([^"]+)"/g)].every(m=>m[1].split(' ').length===6));assert.ok(html.includes('id="hd-form" autocomplete="off" hidden'));
+console.log('Human Design refinement: 64 nonoverlapping marker envelopes, DMS validation, layout order PASS');
